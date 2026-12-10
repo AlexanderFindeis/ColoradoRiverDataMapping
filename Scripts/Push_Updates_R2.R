@@ -36,14 +36,16 @@ upload_geojson_to_r2 <- function(sf_obj, key, bucket = "cra-chart-data",
   tmp <- tempfile(fileext = ".geojson")
   on.exit(unlink(tmp))
 
-  sf_obj <- st_transform(sf_obj, 4326)   # GeoJSON should be WGS84 lon/lat
+  sf_obj <- st_transform(sf_obj, 4326) %>%   # GeoJSON should be WGS84 lon/lat
+    st_make_valid() %>% # Ensure geometry is valid
+    st_reverse() # reverse order of coordinates, D3 needs to read coordinates in 
 
   st_write(
     sf_obj, tmp,
     driver        = "GeoJSON",
     delete_dsn    = TRUE,
     quiet         = TRUE,
-    layer_options = c("RFC7946=YES", "COORDINATE_PRECISION=5")
+    layer_options = c("COORDINATE_PRECISION=5")
   )
 
   r2_client()$put_object(

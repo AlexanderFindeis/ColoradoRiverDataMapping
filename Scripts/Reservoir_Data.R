@@ -366,8 +366,9 @@ latest_res_sf <- st_as_sf(latest_res_data, coords = c("long", "lat"), crs=4326)
 
 print("Reservoir Data Preparation Complete")
 
-rm(list=setdiff(ls(), c("Res.Elv.Output", "Res.Stor.Output", "latest_res_sf")))
-
 upload_csv_to_r2(Res.Elv.Output, "ReservoirData/Reservoir_Elevation.csv")
 upload_csv_to_r2(Res.Stor.Output, "ReservoirData/Reservoir_Storage.csv")
 upload_geojson_to_r2(latest_res_sf, "GISData/Reservoirs.geojson")
+
+# Remove all objects to free up memory space, comment out if not needed
+rm(list = ls(all.names = TRUE))

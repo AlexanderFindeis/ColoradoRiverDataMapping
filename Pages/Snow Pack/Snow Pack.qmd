@@ -11,6 +11,12 @@ bibliography: references.bib
 ---
 
 ```{ojs}
+// date settings for current and previous water year. Update at start of new water Year
+current_wy  = "2027"
+previous_wy = "2026"
+```
+
+```{ojs}
 SNOTEL = (await d3.csv("https://data.coloradoriveratlas.org/SnowPack/Snow%20Water%20Equivalent.csv")).map(d => {
     const date  = new Date(d.Snow_Date + "T00:00:00")
     const month = date.getUTCMonth()
@@ -48,7 +54,7 @@ Basin_States = await (await fetch("https://data.coloradoriveratlas.org/GISData/B
 ```
 
 ::: {style="text-align: center;"}
-# Colorado Basin Snow Pack
+# Colorado Basin Snow PackSNOTEL_Filtered
 :::
 
 ::: {style="text-align: center; max-width: 800px; margin: auto;"}
@@ -141,6 +147,7 @@ viewof Year_Select = Inputs.select(
     format: d => String(d) }
 )
 ```
+Select a Snow Year to compare with current and historic trends
 ```{=html}
 <br>
 ```
@@ -151,6 +158,7 @@ max_date = d3.max(SNOTEL, d => d.Calendar_Date_Formatted).toISOString().slice(0,
 ```{ojs}
 viewof SWE_Date = Inputs.date({label: "Select Date", min: "1986-01-01", max: max_date, value: max_date})
 ```
+Select a date to explore historical records of snow pack data in Snow Water Equivalent Maps
 :::
 :::
 
@@ -165,9 +173,6 @@ viewof SWE_Date = Inputs.date({label: "Select Date", min: "1986-01-01", max: max
 
 ```{ojs}
 {
-    const current_wy  = "2027"
-    const previous_wy = "2026"
-
     const Current_Year  = SNOTEL_Filtered.filter(d => d.Snow_Year === current_wy)
     // Use previous year to get a full year's worth of records for min, max and median
     const Previous_Year = SNOTEL_Filtered.filter(d => d.Snow_Year === previous_wy)
@@ -303,7 +308,7 @@ viewof SWE_Date = Inputs.date({label: "Select Date", min: "1986-01-01", max: max
       marginLeft:  25,
       label:       "Avg SWE (in)",
       domain:      [0, 30],
-      interpolate: d3.interpolateRdYlGn
+      interpolate: d3.interpolateRgb("white", "blue")
     },
     marks: [
       // Filled polygons colored by SWE value
@@ -362,9 +367,10 @@ Data_By_Date = d3.group(SNOTEL, d => d.Calendar_Date, d => d.HUC6)
     projection: { type: "albers", domain: HUC6_geo },
     color: {
       legend: true,
+      marginLeft:  25,
       label: "SWE (in)",
       domain: [0, 30],
-      interpolate: d3.interpolateRdYlGn
+      interpolate: d3.interpolateRgb("white", "blue")
     },
     marks: [
       Plot.geo(HUC6_geo, {
@@ -470,6 +476,7 @@ html`<div style="text-align: left;">Data shown for: ${d3.utcFormat("%b %d, %Y")(
   return Plot.plot({
     width: 500,
     height: 500,
+    marginLeft:  25,
     projection: { type: "albers", domain: HUC6_geo },
     color: {
       legend:      true,
@@ -531,7 +538,7 @@ yearly_max = {
     Year:        year,
     Date:        new Date(year, 1, 1),
     Average_SWE: max_avg
-  })).sort((a, b) => a.Date - b.Date).filter(d => d.Date >= new Date("1979-01-01"))
+  })).sort((a, b) => a.Date - b.Date).filter(d => d.Date >= new Date("1979-01-01") && d.Year != current_wy)
 }
 ```
 
@@ -606,7 +613,7 @@ Days2Peak_Data = (await d3.csv("https://data.coloradoriveratlas.org/SnowPack/Day
 
 ```{ojs}
 {
-    const Days2Peak = Days2Peak_Data.filter(d => d.HUC6 === Basin_Select)
+    const Days2Peak = Days2Peak_Data.filter(d => d.HUC6 === Basin_Select && d.Snow_Year != current_wy)
 
     const valid = SNOTEL_Filtered.filter(d => d.Average_SWE != null && !isNaN(d.Average_SWE))
     const Date_Domain =  [d3.min(valid, d => d.Date), d3.max(valid, d => d.Date)]

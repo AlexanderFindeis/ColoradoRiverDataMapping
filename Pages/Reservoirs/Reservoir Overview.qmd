@@ -12,6 +12,7 @@ project:
 ---
 
 ```{ojs}
+//| include: false
 render_date = d3.max(
   Res_Elv.filter(d => d.Type === "Recorded"),
   d => d.Date).toLocaleDateString("en-US", {
@@ -39,6 +40,7 @@ html`
 
 ```{ojs}
 //| echo: false
+//| include: false
 // Data
 Res_Elv = (await d3.csv("https://data.coloradoriveratlas.org/ReservoirData/Reservoir_Elevation.csv")).map(d => ({
   ...d,
@@ -51,6 +53,7 @@ Res_Elv = (await d3.csv("https://data.coloradoriveratlas.org/ReservoirData/Reser
 ```
 ```{ojs}
 //| echo: false
+//| include: false
 Res_Stor = (await d3.csv("https://data.coloradoriveratlas.org/ReservoirData/Reservoir_Storage.csv")).map(d => ({
   ...d,
   Date: new Date(d.Date + "T00:00:00"),
@@ -65,6 +68,7 @@ Res_Stor = (await d3.csv("https://data.coloradoriveratlas.org/ReservoirData/Rese
 ```{ojs}
 //| echo: false
 //| output: false
+//| include: false
 {
   // Fire a custom event every time reservoir_choice changes
   const event = new CustomEvent("reservoir-change", { 
@@ -73,7 +77,6 @@ Res_Stor = (await d3.csv("https://data.coloradoriveratlas.org/ReservoirData/Rese
   window.dispatchEvent(event)
 }
 ```
-
 
 ```{=html}
 <style>
@@ -91,11 +94,9 @@ Res_Stor = (await d3.csv("https://data.coloradoriveratlas.org/ReservoirData/Rese
   }
 </style>
 ```
-
-
-
 ```{ojs}
 //| output: false
+//| include: false
 viewof reservoir_choice = Inputs.select(
   ["Total", "Lake Mead", "Lake Powell", "Flaming Gorge", "Lake Mohave", "Navajo Reservoir", "Strawberry Reservoir", "Blue Mesa Reservoir", "Lake Havasu", "Granby Reservoir","McPhee Reservoir","Fontenelle Reservoir","Starvation Reservoir","Green Mountain Reservoir","Vallecito Reservoir","Lake Nighthorse","Morrow Point Reservoir","Taylor Park Reservoir","Ruedi Reservoir"
   ],
@@ -104,6 +105,7 @@ viewof reservoir_choice = Inputs.select(
 ```
 ```{ojs}
 //| output: false
+//| include: false
 viewof data_choice = Inputs.select(
   ["Elevation", "Storage"],
   { label: "Data Type:", value: "Elevation"}
@@ -114,14 +116,15 @@ viewof data_choice = Inputs.select(
 html`<span style="font-size: 2rem; font-weight: bold;"> Reservoir Data Dashboard &emsp;&emsp; </span> <span class="inline-input">${viewof reservoir_choice} &emsp;&emsp; ${viewof data_choice} </span>`
 ```
 
-
 ```{ojs}
+//| include: false
 // Filter elevation data based on reservoir choice
 filtered_elv = reservoir_choice === "Total"
   ? []
   : Res_Elv.filter(d => d.Reservoir === reservoir_choice)
 ```
 ```{ojs}
+//| include: false
 // Filter storage data based on reservoir choice
 filtered_stor = Res_Stor.filter(d => d.Reservoir === reservoir_choice)
 ```

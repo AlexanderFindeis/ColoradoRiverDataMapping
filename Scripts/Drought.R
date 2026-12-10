@@ -18,6 +18,9 @@
 library(sf)
 library(dplyr)
 library(tidyverse)
+
+source("Scripts/Push_Updates_R2.R")
+
 geo <- sf::st_read("/vsizip//vsicurl/https://droughtmonitor.unl.edu/data/shapefiles_m/USDM_current_M.zip")
 st_write(geo, "GIS_Data/Current_Drought.geojson", delete_dsn = TRUE)
 
@@ -86,6 +89,7 @@ Drought_Stats <- data.frame(
 #write.csv(Drought_Stats, "Pages/Drought Monitoring/Data/Drought_Stats.csv")
 #write_parquet(Drought_Stats, "Pages/Drought Monitoring/Data/Drought_Stats.parquet")
 
-rm(list=setdiff(ls(), c("Drought_Stats")))
-
 upload_csv_to_r2(Drought_Stats, "Drought/Drought_Stats.csv")
+
+# Remove all objects to free up memory space, comment out if not needed
+rm(list = ls(all.names = TRUE))

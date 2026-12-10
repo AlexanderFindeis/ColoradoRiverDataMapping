@@ -3,6 +3,8 @@ library(tidyr)
 library(sf)
 library(terra)
 
+source("Scripts/Push_Updates_R2.R")
+
 options(timeout = 300)
 
 print("Pulling Snow Pack Data")
@@ -92,7 +94,7 @@ snow_data_long <- Colorado_Basin_SWE_Full %>%
 
 
 ### Days to peak average SWE
-Days2Peak <- data_long %>%
+Days2Peak <- snow_data_long %>%
     filter(!is.na(Average_SWE)) %>%
     group_by(Snow_Year, HUC6) %>%
     slice_max(Average_SWE, n = 1, with_ties = FALSE) %>%
@@ -127,8 +129,9 @@ HUC6_Full <- union_all(UB_HUC6, LB_HUC6) %>%
 
 print("Snow Pack Data Compilation Complete")
 
-rm(list=setdiff(ls(), c("snow_data_long", "Days2Peak", "HUC6_Full")))
-
 upload_csv_to_r2(snow_data_long, "SnowPack/Snow Water Equivalent.csv")
 upload_csv_to_r2(Days2Peak, "SnowPack/Days_to_Peak.csv")
 upload_geojson_to_r2(HUC6_Full, "GISData/SWE_HUC6.geojson")
+
+# Remove all objects to free up memory space, comment out if not needed
+rm(list = ls(all.names = TRUE))
