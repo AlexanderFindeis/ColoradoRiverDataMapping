@@ -312,8 +312,8 @@ html`<div style="text-align: left;">Data current as of: ${d3.utcFormat("%b %d, %
       legend:      true,
       marginLeft:  25,
       label:       "Avg SWE (in)",
-      domain:      [0, 30],
-      interpolate: d3.interpolateRgb("white", "blue")
+      domain:      [0, 25],
+      interpolate: d3.interpolateRgbBasis(["white", "#1d6bfc", "#023eac"])
     },
     marks: [
       // Filled polygons colored by SWE value
@@ -374,8 +374,8 @@ Data_By_Date = d3.group(SNOTEL, d => d.Calendar_Date, d => d.HUC6)
       legend: true,
       marginLeft:  25,
       label: "SWE (in)",
-      domain: [0, 30],
-      interpolate: d3.interpolateRgb("white", "blue")
+      domain: [0, 25],
+      interpolate: d3.interpolateRgbBasis(["white", "#1d6bfc", "#023eac"])
     },
     marks: [
       Plot.geo(HUC6_geo, {
@@ -456,7 +456,7 @@ html`<div style="text-align: left;">Data current as of: ${d3.utcFormat("%b %d, %
       Plot.tip(
         HUC6_geo.features,
         Plot.pointer(Plot.centroid({
-        title:    d => `${d.properties.name}\n${d.properties.Percent_of_Median} %`,
+        title:    d => `${d.properties.name}\n${d.properties.Percent_of_Median.toFixed(2)} %`,
         geometry: d => d.geometry
             }))
         ),

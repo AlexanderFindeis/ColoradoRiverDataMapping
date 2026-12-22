@@ -44,3 +44,14 @@ border-color: steelblue;
 box-shadow: 0 0 0 2px rgba(70, 130, 180, 0.25);
 }
 /*  */
+
+
+/* Div for sizing page elements to reactively adjust to be the height of the user's browser page */
+.full-height {
+  height: 85vh;
+  display: flex;
+  flex-direction: column;
+}
+.full-height > * {
+  flex: 1;          /* children share the div's height */
+}
