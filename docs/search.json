@@ -2,9 +2,9 @@
   {
     "objectID": "index.html",
     "href": "index.html",
-    "title": "Major Reservoirs Current Conditions",
+    "title": "Colorado River Atlas",
     "section": "",
-    "text": "Res_Elv = (await d3.csv(\"https://data.coloradoriveratlas.org/ReservoirData/Reservoir_Elevation.csv\")).map(d =&gt; ({\n  ...d,\n  Date: new Date(d.Date + \"T00:00:00\")\n})).filter(d =&gt; d.Type === \"Recorded\")\nrender_date = d3.max(Res_Elv, d =&gt; d.Date).toLocaleDateString(\"en-US\", {\n  month: \"long\",\n  day: \"numeric\",\n  year: \"numeric\"\n})\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nhtml`\n&lt;div style=\"\n  background: #5cabfa2f;\n  border-radius: 6px;\n  padding: 6px 12px;\n  font-size: 12px;\n  color: #6c757d;\n  margin-bottom: 16px;\n  text-align: center;\n\"&gt;\n  Data current as of &lt;b&gt;${render_date}&lt;/b&gt;\n&lt;/div&gt;\n`\n\n\n\n\n\n\n\nClick here to view interactive charts for each reservoir and total system storage\nReservoir Data Dashboard\nClick here to learn more about basin water use\nState Usage\n\nMajor Reservoirs Current Conditions\nClick on a reservoir marker to see current and past elevation and storage figures. Popups for stream segments and regions coming soon. Right-click with a mouse to rotate the map and see elevation data. Terrain is displayed with 2-times exageration for visibilty."
+    "text": "Res_Elv = (await d3.csv(\"https://data.coloradoriveratlas.org/ReservoirData/Reservoir_Elevation.csv\")).map(d =&gt; ({\n  ...d,\n  Date: new Date(d.Date + \"T00:00:00\")\n  })).filter(d =&gt; d.Type === \"Recorded\")\nrender_date = d3.max(Res_Elv, d =&gt; d.Date).toLocaleDateString(\"en-US\", {\n  month: \"long\",\n  day: \"numeric\",\n  year: \"numeric\"\n})"
   },
   {
     "objectID": "index.html#lake-powell",

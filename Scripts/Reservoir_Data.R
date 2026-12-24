@@ -120,6 +120,22 @@ Forecast.IDs <- data.frame(
   OutflowID = as.character(43) 
 )
 
+# Set controls for forecast data pull
+read_usbr <- function(url) {
+  text <- request(url) %>%
+    req_throttle(rate = 2) %>%        # at most 2 requests per second
+    req_timeout(60) %>%
+    req_retry(
+      max_tries = 5,
+      retry_on_failure = TRUE,        # retry dropped connections and timeouts
+      is_transient = function(resp) resp_status(resp) %in% c(429, 500, 502, 503, 504)
+    ) %>%
+    req_perform() %>%
+    resp_body_string()
+
+  read.csv(text = text)
+}
+
 # Import Elevation Forecast data
 Forecast.Function <- function(Forecast.IDs, Input.Column){
   # Set the DataID to the specified dataset
@@ -128,7 +144,7 @@ Forecast.Function <- function(Forecast.IDs, Input.Column){
   results <- pmap(Forecast.IDs, function(Reservoir.Name, ResID, DataID, ...) {
     url = paste0("https://www.usbr.gov/uc/water/hydrodata/crmms/current/7_2026/", ResID,"/csv/",DataID,".csv")
     # Read data, set field names
-    data.pull <- read.csv(url) %>%
+    data.pull <- read_usbr(url) %>%
       mutate(Reservoir = Reservoir.Name, Date = as.Date(date)) %>%
       select(Reservoir, Date, Most_Probable = X24MS.MOST.PROB, Min_Probable = X24MS.MIN.PROB, Max_Probable = X24MS.MAX.PROB)
 

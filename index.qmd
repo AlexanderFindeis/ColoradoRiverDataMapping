@@ -6,56 +6,15 @@ format:
   html: 
     page-layout: full
     grid:
-      body-width: 1000px
+      body-width: 2000px
 project:
   type: website
 ---
-
-```{ojs}
-Res_Elv = (await d3.csv("https://data.coloradoriveratlas.org/ReservoirData/Reservoir_Elevation.csv")).map(d => ({
-  ...d,
-  Date: new Date(d.Date + "T00:00:00")
-})).filter(d => d.Type === "Recorded")
-render_date = d3.max(Res_Elv, d => d.Date).toLocaleDateString("en-US", {
-  month: "long",
-  day: "numeric",
-  year: "numeric"
-})
-```
-```{ojs}
-//| echo: false
-html`
-<div style="
-  background: #5cabfa2f;
-  border-radius: 6px;
-  padding: 6px 12px;
-  font-size: 12px;
-  color: #6c757d;
-  margin-bottom: 16px;
-  text-align: center;
-">
-  Data current as of <b>${render_date}</b>
-</div>
-`
-```
-
-::: {style="text-align: center;"}
-Click here to view interactive charts for each reservoir and total system storage  
-[Reservoir Data Dashboard](./Pages/Reservoirs/Reservoir%20Overview.qmd)  
-
-Click here to learn more about basin water use  
-[State Usage](./Pages/States/State%20Overview.qmd) 
-
-# Major Reservoirs Current Conditions 
-
-Click on a reservoir marker to see current and past elevation and storage figures. Popups for stream segments and regions coming soon. Right-click with a mouse to rotate the map and see elevation data. Terrain is displayed with 2-times exageration for visibilty.
-:::
-
 ```{=html}
 <link href="https://unpkg.com/maplibre-gl@4.1.2/dist/maplibre-gl.css" rel="stylesheet"/>
 <script src="https://unpkg.com/maplibre-gl@4.1.2/dist/maplibre-gl.js"></script>
 
-<div id="basin-map" style="width:100%; height:700px; border-radius:8px;"></div>
+<div id="basin-map" style="width:100%; height:100%; border-radius:8px;"></div>
 
 <script>
 async function init_map() {
@@ -68,6 +27,19 @@ async function init_map() {
     fetch("https://data.coloradoriveratlas.org/GISData/HydroSheds_Rivers.geojson").then(r => r.json()),
     fetch("https://data.coloradoriveratlas.org/GISData/Export_Regions.geojson").then(r => r.json())
   ])
+
+  // calculate most recent date of data update
+  const latest = new Date(Math.max(
+  ...reservoirs.features
+    .map(f => f.properties.Date)
+    .filter(Boolean)
+    .map(d => new Date(d + "T00:00:00").getTime())
+  ))
+  const render_date = latest.toLocaleDateString("en-US", {
+    month: "long",
+    day: "numeric",
+    year: "numeric"
+  })
 
   // ── Initialize map ────────────────────────────────────────────────────────
   const map = new maplibregl.Map({
@@ -97,8 +69,8 @@ async function init_map() {
       // ── Enable 3D terrain from elevation source ──
       terrain: { source: "terrarium", exaggeration: 2 },
     },
-    center:    [-112, 36.5],
-    zoom:      4
+    center:    [-112, 37],
+    zoom:      5
   })
 
   map.addControl(new maplibregl.NavigationControl(), "top-right")
@@ -244,6 +216,66 @@ async function init_map() {
 
     map.on("mouseenter", "reservoirs-circle", () => map.getCanvas().style.cursor = "pointer")
     map.on("mouseleave", "reservoirs-circle", () => map.getCanvas().style.cursor = "")
+
+
+    // Collapsible info panel ---------------------------------
+    const info = document.createElement("div")
+    info.style.cssText = `
+      position:absolute; top:130px; right:0; z-index:2;
+      display:flex; align-items:flex-start;
+      transition:transform 0.3s ease; font-family:sans-serif;
+    `
+
+    const button = document.createElement("button")
+    button.type = "button"
+    button.textContent = "▶"
+    button.setAttribute("aria-label", "Hide page information")
+    button.setAttribute("aria-expanded", "true")
+    button.style.cssText = `
+      background:white; color:#000; border:1px solid #dee2e6;
+      border-radius:6px 0 0 6px; padding:10px 8px; cursor:pointer;
+    `
+
+    const panel = document.createElement("div")
+    panel.style.cssText = `
+      width:300px; box-sizing:border-box; background:#3a6188e0; color:#000;
+      padding:10px 14px; border:1px solid #dee2e6; font-size:12px;
+    `
+    panel.innerHTML = `
+      <b style="font-size:13px;">Welcome to the Colorado River Atlas</b>
+      <p style="margin:8px 0 0;">The Colorado River Atlas is a project dedicated to mapping and documenting the history and conditions on the Colorado River and the challenges it faces. As climate change stresses water supplies around the world, the Colorado River is facing a mega drought that is causing reservoir levels to decline threatening the water supply for 40 million people and five million acres of farmland</p>
+
+      <p style="margin:8px 0 0;">The map displays the current reservoir conditions in Elevation and Storage, overlayed over the basin watershed, regions where water is exported to and the river and its tributaries scaled to average annual flow. Click on a circle symbol to view data for major reservoirs in the basin reported by the Bureau of Reclamation. Additional popups for export regions and river reaches are in development, as well as additional map layers for river conditions using USGS data.</p>
+
+      <p style="margin:8px 0 0;">Use the page navigation tabs at the top to explore detailed data for each reservoir, snow pack data, drought conditions and historic trends at the state and regional level. 
+    `
+
+    let open = true
+    button.addEventListener("click", () => {
+      open = !open
+      info.style.transform = open ? "translateX(0)" : "translateX(260px)"
+      panel.inert = !open   // keeps hidden content out of keyboard navigation
+      button.textContent = open ? "▶" : "◀"
+      button.setAttribute("aria-label", open ? "Hide page information" : "Show page information")
+      button.setAttribute("aria-expanded", String(open))
+    })
+
+    info.appendChild(button)
+    info.appendChild(panel)
+    document.getElementById("basin-map").appendChild(info)
+
+
+    // Data updated div -----------------------------------------------------
+    const date_updated = document.createElement("div")
+    date_updated.style.cssText = `
+      position: absolute; top:10px; left:200px; background:#5cabfa60;
+      padding:10px 14px; border-radius:6px; border:1px solid #dee2e6; color:#000;
+      font-size:12px; font-family:sans-serif; box-shadow:0 2px 6px rgba(0,0,0,0); z-index:1;
+    `
+    date_updated.innerHTML = `
+      <b style="font-size:13px;">Data current as of ${render_date}</b>
+    `
+    document.getElementById("basin-map").appendChild(date_updated)
 
     // ── Legend ────────────────────────────────────────────────────────────
     const legend = document.createElement("div")
@@ -415,8 +447,6 @@ async function init_map() {
 init_map()
 </script>
 ```
-
-
 <!-- ::: {style="text-align: center;"}
 # USBR Projections
 :::
